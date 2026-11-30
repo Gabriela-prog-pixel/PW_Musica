@@ -1,13 +1,13 @@
 /* BLOQUE 1: constantes, estado y referencias al DOM */
-const MAX_EMOCIONES = 3;   // emociones que se pueden elegir
-const MAX_PALABRAS = 4;    // palabras clave por búsqueda
-const MAX_CANCIONES = 9;   // tarjetas que se muestran
+const MAX_EMOCIONES = 3;
+const MAX_PALABRAS = 4;
+const MAX_CANCIONES = 9;
 
-let emocionesElegidas = []; // claves: ['tristeza', 'amor']
+let emocionesElegidas = [];
 let cancionesActuales = [];
-let idBusqueda = 0;         // para ignorar búsquedas viejas
-let indiceVista = -1;       // canción abierta en la vista ampliada
-let idCargaLetra = 0;       // para ignorar letras viejas
+let idBusqueda = 0;
+let indiceVista = -1;
+let idCargaLetra = 0;
 let temporizadorNotificacion;
 
 const form = document.getElementById('feeling-form');
@@ -44,7 +44,6 @@ const mezclar = (lista) => {
     return copia;
 };
 
-// textContent (no innerHTML): los títulos vienen de internet y se tratan solo como texto
 const crearElemento = (etiqueta, clase, texto = '') => {
     const elemento = document.createElement(etiqueta);
     if (clase) elemento.className = clase;
@@ -66,7 +65,7 @@ const mostrarEstado = (mensaje, esError = false) => {
     zonaEstado.className = esError ? 'estado estado--error' : 'estado';
 };
 
-/* BLOQUE 3: tarjetas de emoción (se puede elegir más de una) */
+/* BLOQUE 3: tarjetas de emoción */
 const actualizarTarjetasEmocion = () => {
     const llena = emocionesElegidas.length >= MAX_EMOCIONES;
     gridEmociones.querySelectorAll('.emocion-card').forEach((boton) => {
@@ -94,7 +93,7 @@ const crearTarjetasEmocion = () => {
     Object.entries(EMOCIONES).forEach(([clave, { nombre, frase }]) => {
         const boton = crearElemento('button', 'emocion-card');
         boton.type = 'button';
-        boton.dataset.emocion = clave; // el CSS usa esto para poner el color
+        boton.dataset.emocion = clave;
         boton.appendChild(crearElemento('span', 'emocion-card__nombre', nombre));
         boton.appendChild(crearElemento('span', 'emocion-card__frase', frase));
         boton.addEventListener('click', () => alternarEmocion(clave));
@@ -119,10 +118,10 @@ const obtenerPalabrasClave = (claves, textoSituacion) => {
         if (palabra && !resultado.some((r) => r.palabra === palabra)) resultado.push({ palabra, emocion });
     };
 
-    claves.forEach((clave) => agregar(reservas[clave].shift(), clave));   // 1) una por emoción
+    claves.forEach((clave) => agregar(reservas[clave].shift(), clave));
     const temaNuevo = palabrasDeTema.find((p) => !resultado.some((r) => r.palabra === p));
-    if (temaNuevo) agregar(temaNuevo, claves[0]);                         // 2) un tema del texto (que no se repita)
-    for (let turno = 0; resultado.length < MAX_PALABRAS && turno < 20; turno++) { // 3) relleno por turnos
+    if (temaNuevo) agregar(temaNuevo, claves[0]);
+    for (let turno = 0; resultado.length < MAX_PALABRAS && turno < 20; turno++) { 
         const clave = claves[turno % claves.length];
         agregar(reservas[clave].shift(), clave);
     }
@@ -146,7 +145,7 @@ const combinarResultados = (listas) => {
     return resultado;
 };
 
-// Vista previa en las tarjetas: un solo reproductor, así suena una canción a la vez
+// Vista previa en las tarjetas
 const reproductor = new Audio();
 let botonSonando = null;
 const TEXTO_PREVIEW = 'Vista previa · 30 s';
@@ -161,7 +160,7 @@ const detenerPreview = () => {
 };
 
 const alternarPreview = (cancion, boton) => {
-    if (botonSonando === boton) { detenerPreview(); return; } // segundo clic = pausar
+    if (botonSonando === boton) { detenerPreview(); return; }
     detenerPreview();
     reproductor.src = cancion.preview;
     reproductor.play().catch((error) => console.error(error));
@@ -174,8 +173,8 @@ reproductor.addEventListener('ended', detenerPreview);
 const crearTarjetaCancion = (cancion, indice) => {
     const { titulo, artista, portada, emocion, preview } = cancion;
     const tarjeta = crearElemento('article', 'polaroid');
-    tarjeta.dataset.emocion = emocion;           // color de la tarjeta
-    tarjeta.style.setProperty('--i', indice);    // retraso de aparición (una tras otra)
+    tarjeta.dataset.emocion = emocion;
+    tarjeta.style.setProperty('--i', indice);
 
     // zona que abre la vista ampliada
     const abrir = crearElemento('button', 'polaroid__abrir');
@@ -185,7 +184,7 @@ const crearTarjetaCancion = (cancion, indice) => {
     if (portada) {
         const imagen = crearElemento('img');
         imagen.alt = `Portada de ${titulo}`;
-        imagen.addEventListener('load', () => imagen.classList.add('cargada')); // aparece suave al cargar
+        imagen.addEventListener('load', () => imagen.classList.add('cargada'));
         imagen.src = portada;
         if (imagen.complete) imagen.classList.add('cargada');
         foto.appendChild(imagen);
@@ -196,7 +195,6 @@ const crearTarjetaCancion = (cancion, indice) => {
     abrir.addEventListener('click', () => abrirVista(indice));
     tarjeta.appendChild(abrir);
 
-    // botón de vista previa (si la API la trae)
     if (preview) {
         const boton = crearElemento('button', 'polaroid__preview', TEXTO_PREVIEW);
         boton.type = 'button';
@@ -229,7 +227,6 @@ const manejarBusqueda = async (evento) => {
     resultsSection.hidden = true;
     mostrarEstado('Buscando canciones para lo que sientes...');
 
-    // una petición por palabra clave, todas a la vez; si una falla, las otras siguen
     const respuestas = await Promise.allSettled(
         palabras.map(async ({ palabra, emocion }) => ({ palabra, emocion, canciones: await buscarCancionesPorPalabra(palabra) }))
     );
@@ -255,7 +252,7 @@ const manejarBusqueda = async (evento) => {
     resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-/* BLOQUE 6: vista ampliada (ventana <dialog>) con la letra */
+/* BLOQUE 6: vista ampliada con la letra */
 const cargarLetra = async (cancion) => {
     const miCarga = ++idCargaLetra;
     vistaLetra.className = 'vista__letra vista__letra--mensaje';
@@ -285,7 +282,7 @@ const abrirVista = (indice) => {
     indiceVista = indice;
     const grande = cancion.portadaGrande || cancion.portada;
     vista.dataset.emocion = cancion.emocion;
-    vistaFondo.style.backgroundImage = grande ? `url("${grande.replace(/"/g, '%22')}")` : 'none'; // portada desenfocada
+    vistaFondo.style.backgroundImage = grande ? `url("${grande.replace(/"/g, '%22')}")` : 'none';
     vistaPortada.src = grande;
     vistaPortada.alt = `Portada de ${cancion.titulo}`;
     vistaTitulo.textContent = cancion.titulo;
@@ -303,7 +300,7 @@ const abrirVista = (indice) => {
 
 /* BLOQUE 7: eventos e inicio */
 vistaCerrar.addEventListener('click', () => vista.close());
-vista.addEventListener('click', (evento) => { if (evento.target === vista) vista.close(); }); // clic afuera
+vista.addEventListener('click', (evento) => { if (evento.target === vista) vista.close(); });
 vista.addEventListener('close', () => { vistaAudio.pause(); idCargaLetra++; });
 vistaAnterior.addEventListener('click', () => abrirVista(indiceVista - 1));
 vistaSiguiente.addEventListener('click', () => abrirVista(indiceVista + 1));
