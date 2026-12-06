@@ -53,11 +53,11 @@ const crearElemento = (etiqueta, clase, texto = '') => {
 
 const mostrarNotificacion = (mensaje, tipo = 'success') => {
     notification.textContent = mensaje;
-    notification.className = 'notification';
-    if (tipo === 'error') notification.classList.add('notification--error');
-    notification.classList.add('notification--show');
+    notification.className = 'notificacion';
+    if (tipo === 'error') notification.classList.add('notificacion--error');
+    notification.classList.add('notificacion--visible');
     clearTimeout(temporizadorNotificacion);
-    temporizadorNotificacion = setTimeout(() => notification.classList.remove('notification--show'), 3000);
+    temporizadorNotificacion = setTimeout(() => notification.classList.remove('notificacion--visible'), 3000);
 };
 
 const mostrarEstado = (mensaje, esError = false) => {
@@ -182,11 +182,11 @@ const crearTarjetaCancion = (cancion, indice) => {
     abrir.setAttribute('aria-label', `Abrir ${titulo}, de ${artista}`);
     const foto = crearElemento('div', 'polaroid__foto');
     if (portada) {
-        const imagen = crearElemento('img');
+        const imagen = crearElemento('img', 'polaroid__imagen');
         imagen.alt = `Portada de ${titulo}`;
-        imagen.addEventListener('load', () => imagen.classList.add('cargada'));
+        imagen.addEventListener('load', () => imagen.classList.add('polaroid__imagen--cargada'));
         imagen.src = portada;
-        if (imagen.complete) imagen.classList.add('cargada');
+        if (imagen.complete) imagen.classList.add('polaroid__imagen--cargada');
         foto.appendChild(imagen);
     }
     abrir.appendChild(foto);
