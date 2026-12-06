@@ -1,5 +1,3 @@
-
-
 /* BLOQUE 1: crear las estrellas */
 const CANTIDAD_ESTRELLAS = 80;
 
